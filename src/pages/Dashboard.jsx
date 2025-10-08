@@ -62,6 +62,11 @@ const Dashboard = () => {
             <p className="text-gray-600 mt-1">
               Bienvenido, {user?.displayName}
             </p>
+            <div className="flex items-center mt-2">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                👨‍🏫 Instructor
+              </span>
+            </div>
           </div>
           
           <Link to="/create-course" className="btn-primary mt-4 md:mt-0">

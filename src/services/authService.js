@@ -6,7 +6,8 @@ import {
   onAuthStateChanged,
   updateProfile 
 } from 'firebase/auth';
-import { auth } from './firebase';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { auth, db } from './firebase';
 
 // Sign in with email and password
 export const signIn = async (email, password) => {
@@ -28,8 +29,17 @@ export const signUp = async (email, password, displayName, role = 'student') => 
       displayName: displayName
     });
 
-    // Add role to user data (you might want to store this in Firestore)
-    // For now, we'll store it in localStorage
+    // Store user role in Firestore
+    await setDoc(doc(db, 'users', userCredential.user.uid), {
+      uid: userCredential.user.uid,
+      email: userCredential.user.email,
+      displayName: displayName,
+      role: role,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    });
+
+    // Also store in localStorage as backup
     localStorage.setItem('userRole', role);
     
     return { success: true, user: userCredential.user };
@@ -49,11 +59,27 @@ export const signOutUser = async () => {
   }
 };
 
+// Get user role from Firestore
+const getUserRole = async (uid) => {
+  try {
+    const userDoc = await getDoc(doc(db, 'users', uid));
+    if (userDoc.exists()) {
+      const userData = userDoc.data();
+      return userData.role || 'student';
+    }
+    // Fallback to localStorage if Firestore doesn't have the user
+    return localStorage.getItem('userRole') || 'student';
+  } catch (error) {
+    console.error('Error getting user role:', error);
+    return localStorage.getItem('userRole') || 'student';
+  }
+};
+
 // Listen to authentication state changes
 export const onAuthStateChange = (callback) => {
-  return onAuthStateChanged(auth, (user) => {
+  return onAuthStateChanged(auth, async (user) => {
     if (user) {
-      const role = localStorage.getItem('userRole') || 'student';
+      const role = await getUserRole(user.uid);
       callback({ user, role });
     } else {
       callback(null);
@@ -64,4 +90,21 @@ export const onAuthStateChange = (callback) => {
 // Get current user
 export const getCurrentUser = () => {
   return auth.currentUser;
+};
+
+// Update user role
+export const updateUserRole = async (uid, newRole) => {
+  try {
+    await setDoc(doc(db, 'users', uid), {
+      role: newRole,
+      updatedAt: new Date()
+    }, { merge: true });
+    
+    // Update localStorage as backup
+    localStorage.setItem('userRole', newRole);
+    
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
 };

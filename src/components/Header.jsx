@@ -6,7 +6,7 @@ import { signOutUser } from '../services/authService';
 import { User, BookOpen, LogOut, Menu, X } from 'lucide-react';
 
 const Header = () => {
-  const { user, isAuthenticated, isInstructor } = useAuth();
+  const { user, isAuthenticated, isInstructor, role } = useAuth();
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -53,11 +53,22 @@ const Header = () => {
                   className="flex items-center space-x-2 text-gray-700 hover:text-primary-600 transition-colors"
                 >
                   <User className="h-5 w-5" />
-                  <span>{user?.displayName || user?.email}</span>
+                  <div className="flex flex-col items-start">
+                    <span className="text-sm font-medium">{user?.displayName || user?.email}</span>
+                    <span className="text-xs text-gray-500 capitalize">{role === 'instructor' ? 'Instructor' : 'Estudiante'}</span>
+                  </div>
                 </button>
                 
                 {isUserMenuOpen && (
                   <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200">
+                    <Link
+                      to="/profile"
+                      className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                      onClick={() => setIsUserMenuOpen(false)}
+                    >
+                      <User className="h-4 w-4 mr-2" />
+                      Mi Perfil
+                    </Link>
                     <button
                       onClick={handleSignOut}
                       className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
@@ -119,12 +130,21 @@ const Header = () => {
                 </Link>
               )}
               {isAuthenticated ? (
-                <button
-                  onClick={handleSignOut}
-                  className="block w-full text-left px-3 py-2 text-gray-700 hover:text-primary-600 hover:bg-gray-100 rounded-md"
-                >
-                  Cerrar Sesión
-                </button>
+                <>
+                  <Link
+                    to="/profile"
+                    className="block px-3 py-2 text-gray-700 hover:text-primary-600 hover:bg-gray-100 rounded-md"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Mi Perfil
+                  </Link>
+                  <button
+                    onClick={handleSignOut}
+                    className="block w-full text-left px-3 py-2 text-gray-700 hover:text-primary-600 hover:bg-gray-100 rounded-md"
+                  >
+                    Cerrar Sesión
+                  </button>
+                </>
               ) : (
                 <>
                   <Link
