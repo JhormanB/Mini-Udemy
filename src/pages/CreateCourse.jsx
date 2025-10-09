@@ -77,11 +77,12 @@ const CreateCourse = () => {
       instructorName: user.displayName || user.email,
       lessons: validLessons,
       enrolledStudents: 0,
-      rating: 0,
-      createdAt: new Date()
+      rating: 0
     };
 
+    console.log('Creating course with data:', courseData);
     const result = await createCourse(courseData);
+    console.log('Create course result:', result);
     
     if (result.success) {
       navigate('/dashboard');

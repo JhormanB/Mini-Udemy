@@ -78,16 +78,22 @@ export const getCoursesByInstructor = async (instructorId) => {
   try {
     const q = query(
       coursesCollection, 
-      where('instructorId', '==', instructorId),
-      orderBy('createdAt', 'desc')
+      where('instructorId', '==', instructorId)
     );
     const querySnapshot = await getDocs(q);
     const courses = [];
     querySnapshot.forEach((doc) => {
       courses.push({ id: doc.id, ...doc.data() });
     });
+    // Sort courses by createdAt on the client side
+    courses.sort((a, b) => {
+      const dateA = a.createdAt?.toDate ? a.createdAt.toDate() : new Date(a.createdAt);
+      const dateB = b.createdAt?.toDate ? b.createdAt.toDate() : new Date(b.createdAt);
+      return dateB - dateA; // Descending order
+    });
     return { success: true, courses };
   } catch (error) {
+    console.error('Error getting courses by instructor:', error);
     return { success: false, error: error.message };
   }
 };

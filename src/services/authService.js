@@ -68,10 +68,12 @@ const getUserRole = async (uid) => {
       return userData.role || 'student';
     }
     // Fallback to localStorage if Firestore doesn't have the user
-    return localStorage.getItem('userRole') || 'student';
+    const localRole = localStorage.getItem('userRole') || 'student';
+    return localRole;
   } catch (error) {
     console.error('Error getting user role:', error);
-    return localStorage.getItem('userRole') || 'student';
+    const localRole = localStorage.getItem('userRole') || 'student';
+    return localRole;
   }
 };
 

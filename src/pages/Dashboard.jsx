@@ -17,9 +17,14 @@ const Dashboard = () => {
   }, [user]);
 
   const loadCourses = async () => {
+    console.log('Loading courses for instructor:', user.uid);
     const result = await getCoursesByInstructor(user.uid);
+    console.log('Courses result:', result);
     if (result.success) {
       setCourses(result.courses);
+      console.log('Courses loaded:', result.courses.length);
+    } else {
+      console.error('Error loading courses:', result.error);
     }
     setLoading(false);
   };
